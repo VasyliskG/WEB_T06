@@ -1,0 +1,111 @@
+@host = http://localhost:3000
+
+### Тест 1 (Валідний): пробіли в назві мають бути видалені TrimPipe, статус 201, заголовок X-Response-Time
+POST {{host}}/gadgets
+Content-Type: application/json
+
+{
+  "title": "   Ноутбук Pro 16   ",
+  "price": 52000,
+  "warrantyMonths": 24,
+  "cpu": "  AMD Ryzen 7 7840HS ",
+  "ramGb": 32,
+  "stock": 5,
+  "description": "  Ноутбук для розробки  "
+}
+
+###
+
+### Тест 2 (Фільтрація заборонених полів): property hackerField should not exist
+POST {{host}}/gadgets
+Content-Type: application/json
+
+{
+  "title": "Tablet Air 11",
+  "price": 22000,
+  "warrantyMonths": 12,
+  "cpu": "Apple M2",
+  "ramGb": 8,
+  "stock": 3,
+  "hackerField": "malicious"
+}
+
+###
+
+### Тест 3 (Некоректні типи даних): рядок у числовому полі, від'ємна ціна, порушення діапазонів
+POST {{host}}/gadgets
+Content-Type: application/json
+
+{
+  "title": "Phone",
+  "price": -500,
+  "warrantyMonths": 0,
+  "cpu": "Exynos",
+  "ramGb": "вісім",
+  "stock": 1
+}
+
+###
+
+### Тест 4 (Query-трансформація): limit приводиться з рядка до числа
+GET {{host}}/gadgets?limit=5
+
+###
+
+### Тест 4.1: некоректний limit
+GET {{host}}/gadgets?limit=abc
+
+###
+
+### Часткове оновлення (UpdateGadgetDto з @IsOptional)
+PATCH {{host}}/gadgets/gadget-1
+Content-Type: application/json
+
+{
+  "price": 43000,
+  "ramGb": 32
+}
+
+###
+
+### Часткове оновлення з невалідним значенням гарантії
+PATCH {{host}}/gadgets/gadget-1
+Content-Type: application/json
+
+{
+  "warrantyMonths": 61
+}
+
+###
+
+### 404 у єдиному форматі GlobalExceptionFilter
+GET {{host}}/gadgets/unknown-gadget
+
+###
+
+### Створити коректне замовлення
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "productId": "gadget-1",
+  "quantity": 2,
+  "customerEmail": "student@college.edu"
+}
+
+###
+
+### Невалідне замовлення: некоректний email і нульова кількість
+POST {{host}}/orders
+Content-Type: application/json
+
+{
+  "productId": "gadget-1",
+  "quantity": 0,
+  "customerEmail": "not-an-email"
+}
+
+###
+
+### Отримати список замовлень
+GET {{host}}/orders
